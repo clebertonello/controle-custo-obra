@@ -1,5 +1,3 @@
-BEGIN;
-
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- =====================================================================
@@ -108,4 +106,3 @@ ALTER TABLE cost_entries
     ADD CONSTRAINT chk_cost_entries_total_price_nonneg
     CHECK (total_price >= 0);
 
-COMMIT;
