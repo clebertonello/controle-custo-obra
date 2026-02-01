@@ -1,15 +1,27 @@
-from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine, Connection
+# src/app/db.py
+from __future__ import annotations
+
 from typing import Iterator
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
 from .settings import settings
 
-engine: Engine = create_engine(
+engine = create_engine(
     settings.sqlalchemy_url,
     pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
 )
 
-def get_conn() -> Iterator[Connection]:
-    with engine.connect() as conn:
-        yield conn
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
+
+def get_db() -> Iterator[Session]:
+    db = SessionLocal()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
